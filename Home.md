@@ -1,24 +1,24 @@
 
-## Manual of emock
+## Manual of EMOCK
 
 ### 1. Background
 
-emock is a C/C++ mocking framework based on mockcpp. It's neither a reinvention of the wheel nor Yet Another C++ Mocking Framework.
+EMOCK is a C/C++ mocking framework based on mockcpp. It's neither a reinvention of the wheel nor Yet Another C++ Mocking Framework.
 
-Before we started developing emock, the only framework we could find on the Internet was mockpp. And it's the only option when we were practicing agile. Though mockpp is an excellent framework, the long compilation time and obscure compilation error messages resulted from the use of over sophisticated template was playing a negative role in our TDD practice. In addition, some features we needed were missing in mockpp. Then we decided to develop a new framework after our failed attempt to extend it due to its complexity.
+Before we started developing EMOCK, the only framework we could find on the Internet was mockpp. And it's the only option when we were practicing agile. Though mockpp is an excellent framework, the long compilation time and obscure compilation error messages resulted from the use of over sophisticated template was playing a negative role in our TDD practice. In addition, some features we needed were missing in mockpp. Then we decided to develop a new framework after our failed attempt to extend it due to its complexity.
 
-emock tries to meet these goals:
+EMOCK tries to meet these goals:
 
 - Using template as less as possible to promote compilation speed, reduce obscurity of error message.
 - The error messages emitted from the framework should be easy to understand, complete to help developers identify the problems quickly.
 - Mock objects are easy to create.
 - Extensibility to meet unique needs.
 - Ability to mock free function.
-- emock is largely inspired by mockpp, jmock.
+- EMOCK is largely inspired by mockpp, jmock.
 
 ### 2. Introcution
 
-emock currently supports following constraints/actions:
+EMOCK currently supports following constraints/actions:
 
 * Except for 
   - `expects()`/`stubs()`
@@ -38,7 +38,7 @@ emock currently supports following constraints/actions:
 other constraints/actions are optional and should appear in the order below:
 
 ```cpp
-MOCKER(<function name>)
+EMOCK(<function name>)
     .expects(once())
     .before(anotherMock, "close")
     .with(eq(1), any(), neq(2.0))
@@ -76,7 +76,7 @@ Actions play important roles in mocking framework and are the most fundamental v
 To specify actions, use `will(behavior)`/`then(behavior)`. `will()` must be called before `then()` and can be called only once whereas `then()` multiple times.
 
 ```cpp
-MOCKER(<function name>)
+EMOCK(<function name>)
     .stubs()
     .will(returnValue(10))
     .then(repeat(20, 2))
@@ -98,7 +98,7 @@ ASSERT_EQ(5, mock->foo());
 
 `returnValue()` is used to set value to be returned when the mocked method is called. If it's the last action specified, the value will be returned on all method calls. Otherwise, that value will be used only once.
 
-You might want to return different values for the same method call. To do this, use `returnObjectList()`. emock will return each value specified in `returnObjectList()` in turn. If `returnObjectList()` is the last action, emock will issue an error if the mocked method is called and the values have been used up. Otherwise, the action following it will take effect.
+You might want to return different values for the same method call. To do this, use `returnObjectList()`. EMOCK will return each value specified in `returnObjectList()` in turn. If `returnObjectList()` is the last action, EMOCK will issue an error if the mocked method is called and the values have been used up. Otherwise, the action following it will take effect.
 
 Currently the number of values supported by returnObjectList is limited. It might be a problem under some circumstance. To workaround this, use `then()` since it can be called any number of times.
 
@@ -132,7 +132,7 @@ void test_should_throw_exception_if_open_file_failed ()
 {
     TextFileReader textFile;
 
-    MOCKER(&TextFileReader::open)
+    EMOCK(&TextFileReader::open)
         .stubs()
         .will(throwException(Exception( "File Not Exist" )));
 
@@ -146,9 +146,9 @@ void test_should_throw_exception_if_open_file_failed ()
 
 ##### Purpose
 
-You can have multiple mock specification for the same method. When the mock method is called, emock will find the mock specification whose argument matchers are all satisfied and execute the action specified (return a value, throw an exception, etc.). In this case argument matchers are actually acting as selectors instead of constraints.
+You can have multiple mock specification for the same method. When the mock method is called, EMOCK will find the mock specification whose argument matchers are all satisfied and execute the action specified (return a value, throw an exception, etc.). In this case argument matchers are actually acting as selectors instead of constraints.
 
-emock will fail the test case if it can't find a proper mock specification. In this case argument matchers act more like constraints.
+EMOCK will fail the test case if it can't find a proper mock specification. In this case argument matchers act more like constraints.
 
 For C/C++ supports output arguments(through reference/pointer), argument matchers are acting like stubs.
 
@@ -185,7 +185,7 @@ Note that when comparing object content. the random padding bytes used to adjust
 
 `startWith()`，`endWith()`, `contains()` are used to match a string. `startWith()` tests if a string starts with the specified prefix, `endWith()` tests if a string ends with the specified prefix. Now you can guess what `contains()` means.
 
-`smirror()` is to test if a string equals to the specifed one. It's a case of `mirror()`. They only differ in that for `smirror()`, size can be calculated by emock hence programmer is free from providing it. In addition, `smirror()` doesn't have the padding issue.
+`smirror()` is to test if a string equals to the specifed one. It's a case of `mirror()`. They only differ in that for `smirror()`, size can be calculated by EMOCK hence programmer is free from providing it. In addition, `smirror()` doesn't have the padding issue.
 
 For output argument, `outBound()`/`outBoundP()` can be used to set output value and input constraint should be left unspecified. For inout argument, argument constraint can be specified in `outBound()`/`outBoundP()` or left unspecified if you don't care about the input value.
 
@@ -269,15 +269,15 @@ void test_should_be_able_to_process_a_text_file()
     char * fileName = "testFile";
 
     ///////////////////////////////////////////////
-    MOCKER(&TextFileReader::open)
+    EMOCK(&TextFileReader::open)
         .expects(atLeast(1))
         .with(endWith(fileName));
 
-    MOCKER(&TextFileReader::close)
+    EMOCK(&TextFileReader::close)
         .expects(atLeast(1))
         .will(ignoreReturnValue());
 
-    MOCKER(&TextFileReader::readLine)
+    EMOCK(&TextFileReader::readLine)
         .stubs()
         .will(returnObjectList(line1, line2, line3))
         .then(throws(EOFError));
@@ -310,17 +310,17 @@ It shouldn't be the case very often. But there are times when you want to specif
 `before()`/`after()` can be used multiple times in mock specification:
 
 ```cpp
-    MOCKER(<function name>)
+    EMOCK(<function name>)
         .stubs()
         .will(returnValue(10))
         .id("foo");
 
-    MOCKER(<function name>)
+    EMOCK(<function name>)
         .stubs()
         .will(returnValue(true))
         .id("bar");
 
-    MOCKER(<function name>)
+    EMOCK(<function name>)
         .stubs()
         .after("foo")
         .after("bar")
@@ -330,17 +330,17 @@ It shouldn't be the case very often. But there are times when you want to specif
 You can also use the overloaded version to specify a qualified id:
 
 ```cpp
-    MOCKER(<function name>)
+    EMOCK(<function name>)
         .stubs()
         .will(returnValue(10))
         .id("foo");
 
-    MOCKER(<function name>)
+    EMOCK(<function name>)
         .stubs()
         .will(returnValue(1))
         .id("foo");
 
-    MOCKER(<function name>)
+    EMOCK(<function name>)
         .stubs()
         .after(mock0, "foo")
         .after(mock1, "foo")
@@ -410,19 +410,19 @@ void test_should_invoke_validators_in_order()
     User user("darwin");
 
     ///////////////////////////////////////////////
-    MOCKER(&UserValidator::validate)
+    EMOCK(&UserValidator::validate)
         .expects(atLeast(1))
         .before(validate1, "v")
         .with(eq(user))
         .will(returnValue(true));
 
-    MOCKER(&UserValidator::validate)
+    EMOCK(&UserValidator::validate)
         .expects(atLeast(1))
         .with(eq(user))
         .will(returnValue(true))
         .id("v");
 
-    MOCKER(&UserValidator::validate)
+    EMOCK(&UserValidator::validate)
         .expects(atLeast(1))
         .with(eq(user))
         .after(validate1, "v")
@@ -448,9 +448,9 @@ Use `caller(function)` where 'function' is the name of the function in string fo
 
 ##### Purpose
 
-When mock-related errors occur, the important goal of emock is help programmers debug quickly.
+When mock-related errors occur, the important goal of EMOCK is help programmers debug quickly.
 
-emock accomplishes this goal in a consistent and concise manner. The standard format of error messages is divided into two types:
+EMOCK accomplishes this goal in a consistent and concise manner. The standard format of error messages is divided into two types:
 1. Only the error message, in the form of text to inform the relevant error.
 2. In addition to the error message, but also provides detailed information on the actual call of a method.
 
@@ -461,7 +461,7 @@ The error message is a text description, such as:
 The actual call of the detailed information is like a call specification, the basic format is:
 
 ```cpp
-MOCKER(<function name>)
+EMOCK(<function name>)
     .expects(<number of calls specified in the specification>)
     .invoked(<number of actual calls>)
     .before(<reference object type>, <mock specification ID>)
@@ -475,7 +475,7 @@ The details of the actual call would be printed in according to the constraints 
 
 ##### Example:
 ```cpp
-MOCKER(<function name>)
+EMOCK(<function name>)
     .expects(exactly(0))
     .invoked(1)
     .before(testcpp::TestFixture, "setUp")
@@ -486,7 +486,7 @@ MOCKER(<function name>)
 The user-defined mock specification corresponds to it in the test code:
 
 ```cpp
-MOCKER(<function name>)
+EMOCK(<function name>)
     .expects(exactly(0))
     .before(fixture, "setUp")
     .with(eq((TestCaseInfoReader*)testcase[0]))
