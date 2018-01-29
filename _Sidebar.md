@@ -21,8 +21,8 @@
 * Manual
    1. How to build
    2. How to assemble
-   3. Gramma
-      * Except
+   3. Grammar
+      * Expectation
       * Input
       * Return
       * Order Control
